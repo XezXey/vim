@@ -1,0 +1,4 @@
+# Neovim runtime files generated when ~/.config/nvim is symlinked
+install/config/nvim-config/lazy-lock.json
+install/config/nvim-config/data/
+install/config/nvim-config/tags

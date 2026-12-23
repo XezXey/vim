@@ -1,0 +1,22 @@
+# Shared git defaults included via `git config --global include.path`
+# Keep machine-specific [user] and credentials in ~/.gitconfig.
+
+[core]
+	editor = nvim
+
+[init]
+	defaultBranch = main
+
+[pull]
+	ff = only
+
+[diff]
+	colorMoved = default
+
+[rerere]
+	enabled = true
+
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true

@@ -70,8 +70,11 @@ alias aptn="python /ist-flash/users/$IST_USER/sing/run.py"
 export BAT_THEME="gruvbox-dark"
 
 # LF File Manager Integration
-# source ~/dotfiles/scripts/export_lf_icons.sh 2> /dev/null
-source ~/.vim/export_lf_icons.sh 2> /dev/null
+if [ -f "$HOME/dotfiles/scripts/export_lf_icons.sh" ]; then
+    source "$HOME/dotfiles/scripts/export_lf_icons.sh" 2> /dev/null
+elif [ -f "$HOME/.vim/vim-master/export_lf_icons.sh" ]; then
+    source "$HOME/.vim/vim-master/export_lf_icons.sh" 2> /dev/null
+fi
 
 LFCD="$HOME/.config/lf/lfcd.sh"
 if [ -f "$LFCD" ]; then
@@ -85,8 +88,8 @@ export FZFZ_SUBDIR_LIMIT=0
 export FZFZ_EXTRA_OPTS="--reverse"
 export FZF_CTRL_R_OPTS="--reverse --preview 'echo {} |sed -e \"s/^ *\([0-9]*\) *//\" -e \"s/.\\{\$COLUMNS\\}/&\\n/g\"' --preview-window down:3:hidden --bind ?:toggle-preview"
 
-# FZF Shell Integration
-if command -v fzf &>/dev/null; then
+# FZF Shell Integration (fzf --zsh requires fzf >= 0.48)
+if command -v fzf &>/dev/null && fzf --zsh >/dev/null 2>&1; then
   eval "$(fzf --zsh)"
 fi
 
@@ -94,9 +97,9 @@ fi
 FZFPATHCOMPLETE="$HOME/dotfiles/scripts/fzf_path_complete.sh"
 if [ -f "$FZFPATHCOMPLETE" ]; then
     source "$FZFPATHCOMPLETE"
+    zle -N fzf_path_complete
+    bindkey '^P' fzf_path_complete
 fi
-zle -N fzf_path_complete
-bindkey '^P' fzf_path_complete
 
 # ==============================================================================
 # ZSH PLUGINS & KEYBINDINGS
@@ -180,3 +183,28 @@ for i in {1..24}; do
     ip_suffix=$(printf "%02d" $i)
     alias v$i="ssh ${cluster_user}@10.204.100.1${ip_suffix}"
 done
+
+# Auto-detect conda across common install locations (no per-machine conda init needed)
+if ! typeset -f conda >/dev/null 2>&1; then
+    for _conda_dir in "$HOME/miniconda3" "$HOME/anaconda3" "$HOME/miniforge3" "/opt/conda"; do
+        if [ -x "$_conda_dir/bin/conda" ]; then
+            __conda_setup="$("$_conda_dir/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+            if [ $? -eq 0 ]; then
+                eval "$__conda_setup"
+            elif [ -f "$_conda_dir/etc/profile.d/conda.sh" ]; then
+                source "$_conda_dir/etc/profile.d/conda.sh"
+            else
+                export PATH="$_conda_dir/bin:$PATH"
+            fi
+            unset __conda_setup
+            break
+        fi
+    done
+    unset _conda_dir
+fi
+
+# Machine-specific overrides (WSL DISPLAY, host aliases, etc.)
+# Not tracked in git and preserved across reinstalls.
+if [ -f "$HOME/.zshrc.local" ]; then
+    source "$HOME/.zshrc.local"
+fi
